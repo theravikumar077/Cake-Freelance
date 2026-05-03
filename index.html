@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cake Cafe | 100% Pure Veg Cakes</title>
+    <meta name="description"
+        content="Fresh, handcrafted pure veg cakes made with love. Order now for your special occasions.">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bg: '#F8F5F2',
+                        card: '#FFFFFF',
+                        primary: '#2C2C2C',
+                        secondary: '#7A7A7A',
+                        accent: '#8B5E3C',
+                        accentHover: '#6F4529',
+                        highlight: '#E6C7B2'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="bg-bg text-primary overflow-x-hidden">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-16 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Navbar -->
+    <nav class="fixed w-full top-0 z-40 transition-all duration-300" id="navbar">
+        <div class="glass mx-4 my-3 rounded-full px-6 py-3 flex justify-between items-center max-w-7xl xl:mx-auto">
+            <!-- Logo & Brand -->
+            <a href="#" class="flex items-center gap-3">
+                <img src="logo.jpeg" alt="Cake Cafe Logo"
+                    class="w-10 h-10 rounded-full object-cover border-2 border-accent">
+                <span class="font-serif text-xl font-bold tracking-wide">Cake Cafe</span>
+            </a>
+
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex items-center gap-8 font-medium">
+                <a href="#home" class="hover:text-accent transition-colors">Home</a>
+                <a href="#cakes" class="hover:text-accent transition-colors">Cakes</a>
+                <button class="hover:text-accent transition-colors custom-cake-trigger">Custom Cakes</button>
+                <div class="relative group">
+                    <button class="flex items-center gap-1 hover:text-accent transition-colors">
+                        Occasions <i class="ph ph-caret-down"></i>
+                    </button>
+                    <!-- Dropdown -->
+                    <div
+                        class="absolute top-full mt-2 w-40 glass rounded-xl py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 shadow-xl">
+                        <a href="#" class="block px-4 py-2 hover:bg-white/40">Birthday</a>
+                        <a href="#" class="block px-4 py-2 hover:bg-white/40">Anniversary</a>
+                        <a href="#" class="block px-4 py-2 hover:bg-white/40">Special Days</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Icons -->
+            <div class="flex items-center gap-6">
+                <button id="orders-btn"
+                    class="text-secondary hover:text-accent transition-colors flex items-center gap-1 font-medium">
+                    <i class="ph-fill ph-package text-xl"></i>
+                    <span class="hidden md:inline">Orders</span>
+                </button>
+                <button id="wishlist-btn"
+                    class="relative text-secondary hover:text-accent transition-colors flex items-center gap-1 font-medium">
+                    <i class="ph ph-heart text-2xl"></i>
+                    <span id="wishlist-badge"
+                        class="absolute top-0 right-0 bg-accent text-white text-xs font-bold rounded-full w-4 h-4 flex items-center justify-center opacity-0 transition-opacity">0</span>
+                </button>
+                <button id="cart-btn" class="relative p-2 rounded-full hover:bg-white/30 transition-colors">
+                    <i class="ph ph-shopping-cart text-2xl"></i>
+                    <span id="cart-badge"
+                        class="absolute top-0 right-0 bg-highlight text-primary text-xs font-bold rounded-full w-4 h-4 flex items-center justify-center opacity-0 transition-opacity">0</span>
+                </button>
+                <button class="md:hidden p-2 rounded-full hover:bg-white/30 transition-colors" id="mobile-menu-btn">
+                    <i class="ph ph-list text-2xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu"
+        class="fixed inset-0 bg-bg/95 backdrop-blur-xl z-50 flex flex-col justify-center items-center translate-x-full transition-transform duration-300">
+        <button id="close-menu-btn" class="absolute top-6 right-6 p-2 text-3xl hover:text-accent transition-colors">
+            <i class="ph ph-x"></i>
+        </button>
+        <div class="flex flex-col gap-6 text-2xl font-serif text-center">
+            <a href="#home" class="mobile-link hover:text-accent">Home</a>
+            <button id="mobile-orders-btn" class="mobile-link hover:text-accent">My Orders</button>
+            <a href="#cakes" class="mobile-link hover:text-accent">Cakes</a>
+            <button class="mobile-link hover:text-accent custom-cake-trigger">Custom Cakes</button>
+            <a href="#chocolates" class="mobile-link hover:text-accent">Chocolates</a>
+            <a href="#combos" class="mobile-link hover:text-accent">Combos</a>
+        </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar"
+        class="fixed top-0 right-0 h-[100dvh] w-full sm:w-[400px] glass bg-white/60 z-50 translate-x-full transition-transform duration-300 shadow-2xl flex flex-col">
+        <div class="p-6 border-b border-white/40 flex justify-between items-center glass">
+            <h2 class="font-serif text-2xl font-bold">Your Cart</h2>
+            <button id="close-cart-btn" class="p-2 hover:bg-white/30 rounded-full transition-colors">
+                <i class="ph ph-x text-2xl"></i>
+            </button>
+        </div>
+        <div class="flex-1 overflow-y-auto pb-8">
+            <div id="cart-items" class="p-6 flex flex-col gap-4">
+                <!-- Cart Items Injected Here -->
+                <div class="text-center text-secondary mt-10">Your cart is empty</div>
+            </div>
+
+            <!-- Delivery Details -->
+            <div class="p-6 border-t border-secondary/10">
+                <h3 class="text-sm font-bold text-primary mb-3">Delivery Details</h3>
+                <div class="flex flex-col gap-3">
+                    <input type="text" id="user-name" placeholder="Full Name (Required)"
+                        class="w-full bg-white px-4 py-3 rounded-xl text-sm border-2 border-transparent focus:border-accent outline-none text-primary transition-all">
+                    <input type="tel" id="user-phone" placeholder="Phone Number (Required)"
+                        class="w-full bg-white px-4 py-3 rounded-xl text-sm border-2 border-transparent focus:border-accent outline-none text-primary transition-all">
+                    <div class="relative">
+                        <textarea id="user-address" placeholder="Enter full delivery address (Required)" rows="2"
+                            class="w-full bg-white px-4 py-3 rounded-xl text-sm border-2 border-transparent focus:border-accent outline-none text-primary transition-all resize-none"></textarea>
+                        <button id="use-location-btn" type="button"
+                            class="mt-2 w-full py-3 bg-accent/10 text-accent rounded-lg text-sm font-bold hover:bg-accent/20 transition-colors flex items-center justify-center gap-2">
+                            <i class="ph-fill ph-map-pin"></i> Use Current Location
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="p-6 border-t border-secondary/10">
+                <h3 class="text-sm font-bold text-primary mb-3">Payment Method</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="payment-method" value="cod" class="peer sr-only" checked>
+                        <div
+                            class="p-4 text-center rounded-xl border-2 border-secondary/20 peer-checked:border-accent peer-checked:bg-accent/10 transition-all">
+                            <i class="ph-fill ph-money text-2xl mb-1 text-accent"></i>
+                            <div class="text-sm font-bold text-primary">COD</div>
+                        </div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="payment-method" value="upi" class="peer sr-only">
+                        <div
+                            class="p-4 text-center rounded-xl border-2 border-secondary/20 peer-checked:border-accent peer-checked:bg-accent/10 transition-all">
+                            <i class="ph-fill ph-qr-code text-2xl mb-1 text-accent"></i>
+                            <div class="text-sm font-bold text-primary">UPI</div>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- UPI Details hidden by default -->
+                <div id="upi-details"
+                    class="hidden mt-4 p-4 bg-white rounded-xl border border-secondary/20 text-center shadow-sm">
+                    <p class="font-bold text-primary mb-3 text-sm">Scan & Pay or Click Pay Now</p>
+                    <div class="bg-[#F8F5F2] p-3 rounded-xl inline-block border border-[#8B5E3C]/30 mb-4 w-full">
+                        <img src="./upi.jpeg" alt="UPI QR Code" class="rounded-xl shadow-md mx-auto w-[240px] mb-2"
+                            onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg'">
+                        <p class="font-bold text-primary text-sm select-all">9060062424-1@okbizaxis</p>
+                    </div>
+                    <button id="upi-pay-now-btn" type="button"
+                        class="w-full py-4 bg-accent text-white rounded-xl text-lg font-bold hover:bg-accentHover transition-colors shadow-md flex items-center justify-center gap-2">
+                        Pay Now <i class="ph ph-arrow-up-right text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sticky Footer -->
+        <div
+            class="sticky bottom-0 bg-white/95 backdrop-blur-md p-6 shadow-[0_-10px_20px_rgba(0,0,0,0.05)] border-t border-secondary/10 z-20">
+            <div class="flex justify-between text-lg font-bold mb-4">
+                <span>Total:</span>
+                <span id="cart-total">₹0</span>
+            </div>
+            <button id="checkout-btn"
+                class="w-full py-4 bg-primary text-bg rounded-xl font-bold text-lg hover:bg-opacity-90 transition-all hover-lift flex items-center justify-center gap-2 shadow-lg">
+                Place Order (COD) <i class="ph-fill ph-whatsapp text-xl"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Wishlist Sidebar -->
+    <div id="wishlist-sidebar"
+        class="fixed top-0 left-0 h-[100dvh] w-full sm:w-[400px] glass bg-white/60 z-50 -translate-x-full transition-transform duration-300 shadow-2xl flex flex-col">
+        <div class="p-6 border-b border-white/40 flex justify-between items-center glass">
+            <h2 class="font-serif text-2xl font-bold flex items-center gap-2"><i
+                    class="ph-fill ph-heart text-accent"></i> Wishlist</h2>
+            <button id="close-wishlist-btn" class="p-2 hover:bg-white/30 rounded-full transition-colors">
+                <i class="ph ph-x text-2xl"></i>
+            </button>
+        </div>
+        <div id="wishlist-items" class="flex-1 overflow-y-auto p-6 flex flex-col gap-4 grid grid-cols-2 sm:grid-cols-1">
+            <!-- Wishlist Items Injected Here -->
+            <div class="text-center text-secondary mt-10 col-span-2 sm:col-span-1">Your wishlist is empty</div>
+        </div>
+    </div>
+
+    <!-- Orders Sidebar -->
+    <div id="orders-sidebar"
+        class="fixed top-0 right-0 h-[100dvh] w-full sm:w-[450px] glass bg-white/60 z-50 translate-x-full transition-transform duration-300 shadow-2xl flex flex-col">
+        <div class="p-6 border-b border-white/40 flex justify-between items-center glass">
+            <h2 class="font-serif text-2xl font-bold flex items-center gap-2"><i
+                    class="ph-fill ph-package text-accent"></i> My Orders</h2>
+            <button id="close-orders-btn" class="p-2 hover:bg-white/30 rounded-full transition-colors">
+                <i class="ph ph-x text-2xl"></i>
+            </button>
+        </div>
+        <div id="orders-list" class="flex-1 overflow-y-auto p-6 flex flex-col gap-4">
+            <!-- Orders Injected Here -->
+            <div class="text-center text-secondary mt-10">You have no orders</div>
+        </div>
+    </div>
+
+    <!-- Custom Cake Modal -->
+    <div id="custom-cake-modal"
+        class="fixed inset-0 bg-primary/80 backdrop-blur-sm z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 px-4">
+        <div class="bg-card w-full max-w-2xl max-h-[90vh] rounded-3xl overflow-y-auto shadow-2xl transform scale-95 transition-transform duration-300 relative"
+            id="custom-cake-content">
+            <button id="close-custom-modal"
+                class="absolute top-4 right-4 p-2 text-secondary hover:text-accent transition-colors z-10 bg-white/80 rounded-full shadow-sm">
+                <i class="ph ph-x text-2xl"></i>
+            </button>
+            <div class="p-8">
+                <h2 class="text-3xl font-serif font-bold text-primary mb-2">Design Your Custom Cake</h2>
+                <p class="text-secondary mb-8">Tell us what you're dreaming of, and we'll bake it happen.</p>
+
+                <form id="custom-cake-form" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-primary mb-2">Base Cake Flavour</label>
+                            <select id="custom-base"
+                                class="w-full p-3 rounded-xl border border-secondary/30 focus:outline-none focus:ring-2 focus:ring-accent bg-bg"
+                                required>
+                                <option value="">Select flavour...</option>
+                                <option>Chocolate</option>
+                                <option>Strawberry</option>
+                                <option>Pineapple</option>
+                                <option>Butterscotch</option>
+                                <option>Mango</option>
+                                <option>Red Velvet</option>
+                                <option>Blueberry</option>
+                                <option>Truffle</option>
+                                <option>Rasmalai</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-primary mb-2">Cake Size</label>
+                            <select id="custom-size"
+                                class="w-full p-3 rounded-xl border border-secondary/30 focus:outline-none focus:ring-2 focus:ring-accent bg-bg"
+                                required>
+                                <option value="">Select size...</option>
+                                <option>0.5kg</option>
+                                <option>1kg</option>
+                                <option>2kg</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-primary mb-2">Cream Type</label>
+                        <select id="custom-cream"
+                            class="w-full p-3 rounded-xl border border-secondary/30 focus:outline-none focus:ring-2 focus:ring-accent bg-bg"
+                            required>
+                            <option value="">Select cream...</option>
+                            <option>Normal Cream</option>
+                            <option>Chocolate Cream</option>
+                            <option>Whipped Cream</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-primary mb-2">Message on Cake</label>
+                        <textarea id="custom-message" rows="2"
+                            class="w-full p-3 rounded-xl border border-secondary/30 focus:outline-none focus:ring-2 focus:ring-accent bg-bg"
+                            placeholder="e.g. Happy Birthday Rahul"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-primary mb-2">Extra Instructions</label>
+                        <textarea id="custom-instructions" rows="3"
+                            class="w-full p-3 rounded-xl border border-secondary/30 focus:outline-none focus:ring-2 focus:ring-accent bg-bg"
+                            placeholder="Theme, photo cake details, design..."></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-primary mb-2">Delivery Date</label>
+                            <input type="date" id="custom-date"
+                                class="w-full p-3 rounded-xl border border-secondary/30 focus:outline-none focus:ring-2 focus:ring-accent bg-bg"
+                                required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-primary mb-2">Reference Image
+                                (Optional)</label>
+                            <input type="file" id="custom-image"
+                                class="w-full p-3 rounded-xl border border-secondary/30 focus:outline-none focus:ring-2 focus:ring-accent bg-bg file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-accent file:text-white hover:file:bg-accentHover">
+                        </div>
+                    </div>
+                    <button type="submit"
+                        class="w-full py-4 bg-accent text-white rounded-xl font-bold text-lg hover:bg-accentHover transition-colors shadow-lg hover-lift flex items-center justify-center gap-2">
+                        Send Custom Request <i class="ph-fill ph-whatsapp text-2xl"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay for sidebars -->
+    <div id="sidebar-overlay"
+        class="fixed inset-0 bg-primary/20 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-300">
+    </div>
+
+    <!-- Hero Section -->
+    <header id="home" class="relative min-h-screen flex items-center justify-center pt-20 px-6 overflow-hidden">
+        <!-- Background decorative elements -->
+        <div class="absolute top-20 left-10 w-64 h-64 bg-highlight rounded-full mix-blend-multiply filter blur-3xl opacity-50 animate-float"
+            style="animation-duration: 8s;"></div>
+        <div class="absolute bottom-20 right-10 w-72 h-72 bg-accent rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-float"
+            style="animation-delay: -2s; animation-duration: 9s;"></div>
+
+        <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10">
+            <div class="text-center lg:text-left space-y-8 reveal">
+                <span
+                    class="inline-block px-4 py-1.5 glass rounded-full text-sm font-medium tracking-wider uppercase text-secondary">100%
+                    Pure Veg Cakes</span>
+                <h1 class="text-5xl md:text-7xl font-bold leading-tight">
+                    Crafting <span class="text-accent drop-shadow-sm">Sweet Moments</span>,<br> One Cake at a Time
+                </h1>
+                <p class="text-lg md:text-xl text-secondary max-w-lg mx-auto lg:mx-0">
+                    Experience the luxury of freshly baked, premium cakes right at your doorstep. Made with the finest
+                    ingredients and boundless love.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                    <a href="#cakes"
+                        class="px-8 py-4 bg-primary text-bg rounded-full font-semibold hover-lift text-lg">Order Now</a>
+                    <a href="#categories" class="px-8 py-4 glass rounded-full font-semibold hover-lift text-lg">Explore
+                        Cakes</a>
+                </div>
+            </div>
+            <div class="relative flex justify-center items-center reveal" style="transition-delay: 0.2s;">
+                <!-- Hero Image placeholder -->
+                <div class="relative w-72 h-72 md:w-[450px] md:h-[450px] animate-float">
+                    <div
+                        class="absolute inset-0 bg-gradient-to-tr from-highlight to-accent rounded-full blur-2xl opacity-20">
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800&q=80"
+                        alt="Premium Cake"
+                        class="w-full h-full object-cover rounded-full border-4 border-white shadow-2xl hover-lift relative z-10">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Categories Section -->
+    <section id="categories" class="py-20 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12 reveal">
+                <h2 class="text-4xl font-bold mb-4 text-primary">Our Categories</h2>
+                <p class="text-secondary">Discover our range of handcrafted delights</p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <!-- Category 1 -->
+                <a href="#cakes" class="group block relative h-48 md:h-64 rounded-3xl overflow-hidden hover-lift reveal"
+                    style="transition-delay: 0.1s;">
+                    <img src="https://images.unsplash.com/photo-1562777717-b6aff3afcb68?w=500&q=80"
+                        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        alt="Cakes">
+                    <div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent"></div>
+                    <h3
+                        class="absolute bottom-6 left-6 text-white text-2xl font-serif font-bold group-hover:-translate-y-2 transition-transform">
+                        Cakes</h3>
+                </a>
+                <!-- Category 2 -->
+                <button
+                    class="custom-cake-trigger w-full group block relative h-48 md:h-64 rounded-3xl overflow-hidden hover-lift reveal text-left"
+                    style="transition-delay: 0.2s;">
+                    <img src="https://images.unsplash.com/photo-1621303837174-89787a7d4729?w=500&q=80"
+                        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        alt="Custom Cakes">
+                    <div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent"></div>
+                    <h3
+                        class="absolute bottom-6 left-6 text-white text-2xl font-serif font-bold group-hover:-translate-y-2 transition-transform">
+                        Custom</h3>
+                </button>
+                <!-- Category 3 -->
+                <a href="#chocolates"
+                    class="group block relative h-48 md:h-64 rounded-3xl overflow-hidden hover-lift reveal"
+                    style="transition-delay: 0.3s;">
+                    <img src="https://images.unsplash.com/photo-1548907040-4baa42d10919?w=500&q=80"
+                        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        alt="Chocolates">
+                    <div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent"></div>
+                    <h3
+                        class="absolute bottom-6 left-6 text-white text-2xl font-serif font-bold group-hover:-translate-y-2 transition-transform">
+                        Chocolates</h3>
+                </a>
+                <!-- Category 4 -->
+                <a href="#combos"
+                    class="group block relative h-48 md:h-64 rounded-3xl overflow-hidden hover-lift reveal"
+                    style="transition-delay: 0.4s;">
+                    <img src="https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=500&q=80"
+                        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                        alt="Combos">
+                    <div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent"></div>
+                    <h3
+                        class="absolute bottom-6 left-6 text-white text-2xl font-serif font-bold group-hover:-translate-y-2 transition-transform">
+                        Combos</h3>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu / Products Section -->
+    <section id="cakes" class="py-20 px-6 bg-white/30 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12 reveal">
+                <div>
+                    <h2 class="text-4xl font-bold mb-4 text-primary">Our Signature Cakes</h2>
+                    <p class="text-secondary">Handcrafted with the finest ingredients</p>
+                </div>
+                <!-- Search & Filter -->
+                <div class="mt-6 md:mt-0 flex gap-4 w-full md:w-auto">
+                    <div class="relative flex-1 md:w-64">
+                        <i class="ph ph-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-secondary"></i>
+                        <input type="text" id="search-input" placeholder="Search flavors..."
+                            class="w-full pl-10 pr-4 py-3 glass rounded-xl focus:outline-none focus:ring-2 focus:ring-accent text-primary">
+                    </div>
+                    <button
+                        class="custom-cake-trigger px-6 py-3 bg-accent text-white rounded-xl font-semibold hover:bg-accentHover transition-colors flex items-center gap-2">
+                        Customize <i class="ph-fill ph-magic-wand"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Products dynamically injected here via JS -->
+            </div>
+
+            <!-- Pagination -->
+            <div class="mt-16 flex justify-center items-center gap-4 reveal">
+                <button id="prev-page"
+                    class="p-3 glass rounded-full hover:bg-white/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-primary">
+                    <i class="ph ph-caret-left text-xl"></i>
+                </button>
+                <div id="page-numbers" class="flex gap-2 font-medium">
+                    <!-- Page numbers injected here -->
+                </div>
+                <button id="next-page"
+                    class="p-3 glass rounded-full hover:bg-white/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-primary">
+                    <i class="ph ph-caret-right text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-20">
+        <!-- Main Footer -->
+        <div class="glass-dark text-white pt-16 pb-8 px-6 rounded-t-[3rem] relative overflow-hidden">
+            <!-- Decorative blur -->
+            <div class="absolute top-0 right-0 w-96 h-96 bg-accent/20 rounded-full blur-3xl"></div>
+
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 relative z-10">
+                <!-- Brand -->
+                <div class="space-y-6">
+                    <a href="#" class="flex items-center gap-3">
+                        <img src="logo.jpeg" alt="Cake Cafe Logo"
+                            class="w-12 h-12 rounded-full object-cover border-2 border-white/50">
+                        <div>
+                            <h3 class="font-serif text-2xl font-bold tracking-wide">CAKE CAFE</h3>
+                            <p class="text-xs tracking-wider text-white/70 uppercase">100% Pure Veg Cakes</p>
+                        </div>
+                    </a>
+                    <p class="text-white/80 text-sm leading-relaxed">
+                        Fresh, handcrafted cakes made with love. Elevating your celebrations with every slice.
+                    </p>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="font-serif text-xl font-bold mb-6 text-highlight">Quick Links</h4>
+                    <ul class="space-y-3 text-white/80">
+                        <li><a href="#home"
+                                class="hover:text-highlight transition-colors inline-block hover:translate-x-2 transform duration-300">Home</a>
+                        </li>
+                        <li><a href="#cakes"
+                                class="hover:text-highlight transition-colors inline-block hover:translate-x-2 transform duration-300">Cakes</a>
+                        </li>
+                        <li><a href="#combos"
+                                class="hover:text-highlight transition-colors inline-block hover:translate-x-2 transform duration-300">Combos</a>
+                        </li>
+                        <li><a href="#contact"
+                                class="hover:text-highlight transition-colors inline-block hover:translate-x-2 transform duration-300">Contact
+                                Us</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Info -->
+                <div id="contact">
+                    <h4 class="font-serif text-xl font-bold mb-6 text-highlight">Contact Us</h4>
+                    <ul class="space-y-4 text-white/80 text-sm">
+                        <li class="flex items-start gap-3">
+                            <i class="ph-fill ph-map-pin text-xl text-highlight shrink-0 mt-1"></i>
+                            <p>Thana More, Near Ramdhani Sah Mandir<br>Nokha (Rohtas), Bihar<br>PIN - 802215</p>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="ph-fill ph-phone text-xl text-highlight shrink-0"></i>
+                            <div>
+                                <p>+91 9473322025</p>
+                                <p>+91 7761865465</p>
+                            </div>
+                        </li>
+                    </ul>
+                    <a href="tel:+919473322025"
+                        class="mt-6 inline-flex items-center gap-2 px-6 py-2 border border-highlight text-highlight rounded-full hover:bg-highlight hover:text-primary transition-colors">
+                        <i class="ph-fill ph-phone-call"></i> Call Now
+                    </a>
+                </div>
+
+                <!-- Social -->
+                <div>
+                    <h4 class="font-serif text-xl font-bold mb-6 text-highlight">Follow Us</h4>
+                    <div class="flex gap-4">
+                        <a href="https://instagram.com/cake_and_bakery0" target="_blank"
+                            class="w-10 h-10 rounded-full border border-white/30 flex items-center justify-center hover:bg-gradient-to-tr hover:from-yellow-400 hover:via-pink-500 hover:to-purple-500 hover:border-transparent transition-all hover-lift">
+                            <i class="ph-fill ph-instagram-logo text-xl"></i>
+                        </a>
+                        <a href="https://youtube.com/@CakeCafe-v1c" target="_blank"
+                            class="w-10 h-10 rounded-full border border-white/30 flex items-center justify-center hover:bg-red-600 hover:border-transparent transition-all hover-lift">
+                            <i class="ph-fill ph-youtube-logo text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Note Bar -->
+        <div class="bg-[#1A1A1A] text-white/70 text-center py-4 text-sm font-medium tracking-wide">
+            Note: All items available at best price.
+        </div>
+    </footer>
+
+    <!-- Edit Address Modal -->
+    <div id="edit-address-modal"
+        class="fixed inset-0 bg-primary/80 backdrop-blur-sm z-[60] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 px-4">
+        <div class="bg-card w-full max-w-md rounded-3xl p-6 shadow-2xl transform scale-95 transition-transform duration-300 relative"
+            id="edit-address-content">
+            <button id="close-edit-address-btn"
+                class="absolute top-4 right-4 p-2 text-secondary hover:text-accent transition-colors z-10">
+                <i class="ph ph-x text-2xl"></i>
+            </button>
+            <h2 class="font-serif text-2xl font-bold mb-6 text-primary">Edit Delivery Details</h2>
+            <form id="edit-address-form" class="flex flex-col gap-4">
+                <div>
+                    <label class="block text-sm font-bold text-primary mb-1">Full Name</label>
+                    <input type="text" id="edit-user-name" required
+                        class="w-full bg-white px-4 py-3 rounded-xl border border-secondary/20 focus:border-accent outline-none text-primary transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-primary mb-1">Phone Number</label>
+                    <input type="tel" id="edit-user-phone" required
+                        class="w-full bg-white px-4 py-3 rounded-xl border border-secondary/20 focus:border-accent outline-none text-primary transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-primary mb-1">Full Address</label>
+                    <textarea id="edit-user-address" required rows="3"
+                        class="w-full bg-white px-4 py-3 rounded-xl border border-secondary/20 focus:border-accent outline-none text-primary transition-all resize-none"></textarea>
+                    <button type="button" id="edit-use-location-btn"
+                        class="mt-2 w-full py-2 bg-accent/10 text-accent rounded-lg text-sm font-bold hover:bg-accent/20 transition-colors flex items-center justify-center gap-2">
+                        <i class="ph-fill ph-map-pin"></i> Auto-Detect Location
+                    </button>
+                </div>
+                <button type="submit"
+                    class="w-full py-3 bg-primary text-bg rounded-xl font-bold hover:bg-opacity-90 transition-all hover-lift mt-2">
+                    Save Details
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- App Logic -->
+    <script src="script.js"></script>
+</body>
+
+</html>
